@@ -61,7 +61,7 @@ Every table links by UUID. Part and machine IDs are the backbone: sections, medi
 
 - **Links are UUIDs.** People and screens use the readable **code**: `AW-01` (unit), `AW-OK` (model), `AW-DANCER` (part), `AW-SEAL-01` (defect), `AW-TEMP-CROSS` (setting), `AW-PROC-FILM-CHANGE` (procedure). A code can be renamed without breaking any link.
 - Codes are upper case letters and digits in dash-separated groups (`kms.code` domain). They double as 3D mesh names in the glTF files.
-- The scheme is still a proposal for Victor to confirm (see open questions).
+- **Mill material numbers (nomat)** live in `part_numbers`, never in place of the UUID: one part can have several (per model, per supplier, old and new), and assemblies may have none. Look a part up by nomat, link it by UUID.
 
 ### Scope
 
@@ -150,7 +150,7 @@ Added because the rules in the doc need them:
 | `machine_kinds`, `machine_models`, `lines` | Machines table split into kind → model → unit, so knowledge can apply to a whole model |
 | `products`, `films` | Conditions for recipe values, sessions and observations |
 | `topics`, `process_steps` | Section labels and the nine-step wrapping flow parts belong to |
-| `part_models`, `part_media` | Which models have a part (the deck shows some parts only on some models); part photos per model |
+| `part_models`, `part_media`, `part_numbers` | Which models have a part (the deck shows some parts only on some models); part photos per model; mill material numbers (nomat) |
 | `section_translations`, `section_parts`, `section_media` | Draft English, part labels and pictures per section |
 | `media_blobs`, `media_segments`, `media_hotspots` | Bytes-in-database option, video time ranges, image and 3D hotspots |
 | `recipe_settings`, `recipe_setting_labels` | The list of settings and what each model's HMI calls them |
@@ -183,7 +183,7 @@ Labelled honestly:
 
 ## Open questions
 
-1. **ID naming scheme**: readable codes + UUID links (as built), or another scheme.
+1. **Mill nomat list** for the autowrap parts, to fill `part_numbers`.
 2. **Real autowrap units**: which units exist, their model, and what is written on each (the HMI photos show a unit marked "B").
 3. **Embedding model**: fixes the vector size (1024 assumed).
 4. **Deck revision**: the deck has no revision number; it is stored as `r1`.

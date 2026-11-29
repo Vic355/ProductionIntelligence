@@ -325,6 +325,25 @@ CREATE TABLE kms.part_media (
 );
 SELECT kms.make_child_table('part_media', 'parts', 'part_id');
 
+-- Mill material numbers (nomat / SAP / stock codes). A KMS part can map to
+-- several stock items (per model, per supplier, old and new numbers); some
+-- parts (whole assemblies) have none. The nomat is a lookup key, never a link:
+-- every table keeps pointing at parts.id, so correcting a nomat breaks nothing.
+CREATE TABLE kms.part_numbers (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  part_id     uuid NOT NULL REFERENCES kms.parts(id) ON DELETE CASCADE,
+  model_id    uuid REFERENCES kms.machine_models(id),   -- NULL = fits every model
+  nomat       text NOT NULL,                            -- the mill's material number, as written
+  system      text NOT NULL DEFAULT 'mill',             -- which numbering: mill, sap, oem ...
+  description text,                                     -- stock description in the mill system
+  supplier    text,
+  active      boolean NOT NULL DEFAULT true,            -- false = old number kept for lookups
+  note        text
+);
+CREATE UNIQUE INDEX part_numbers_uq ON kms.part_numbers (system, upper(nomat));
+CREATE INDEX part_numbers_part_idx ON kms.part_numbers (part_id);
+SELECT kms.make_child_table('part_numbers', 'parts', 'part_id');
+
 ALTER TABLE kms.media_segments ADD CONSTRAINT media_segments_part_fk FOREIGN KEY (part_id) REFERENCES kms.parts(id);
 ALTER TABLE kms.media_hotspots ADD CONSTRAINT media_hotspots_part_fk FOREIGN KEY (part_id) REFERENCES kms.parts(id);
 

@@ -237,6 +237,16 @@ UPDATE kms.sections SET body = body || ' (edited)' WHERE slide_no = 34;
 SELECT pg_temp.ok((SELECT reason = 'item_changed' FROM kms.search_chunks_stale), 'edited section shows up as stale');
 SELECT pg_temp.ok((SELECT count(*) = 1 FROM kms.search_chunks WHERE tsv @@ to_tsquery('simple', 'dancer')), 'keyword search works');
 
+-- 23b. Mill material numbers: one nomat per numbering system, many per part
+INSERT INTO kms.part_numbers (part_id, model_id, nomat)
+SELECT p.id, m.id, 'TEST-KNIFE-OK' FROM kms.parts p, kms.machine_models m WHERE p.code = 'AW-CUT-KNIFE' AND m.code = 'AW-OK';
+INSERT INTO kms.part_numbers (part_id, model_id, nomat)
+SELECT p.id, m.id, 'TEST-KNIFE-NEWOK' FROM kms.parts p, kms.machine_models m WHERE p.code = 'AW-CUT-KNIFE' AND m.code = 'AW-NEWOK';
+SELECT pg_temp.expect_error($$
+  INSERT INTO kms.part_numbers (part_id, nomat) SELECT id, 'test-knife-ok' FROM kms.parts WHERE code = 'AW-DANCER' $$, 'part_numbers_uq');
+SELECT pg_temp.ok((SELECT p.code = 'AW-CUT-KNIFE' FROM kms.part_numbers n JOIN kms.parts p ON p.id = n.part_id
+                   WHERE upper(n.nomat) = 'TEST-KNIFE-NEWOK'), 'nomat finds the part');
+
 -- 24. Row level security is on everywhere
 SELECT pg_temp.ok((SELECT bool_and(relrowsecurity) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                    WHERE n.nspname = 'kms' AND c.relkind = 'r'), 'RLS enabled on every kms table');
